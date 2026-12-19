@@ -1,0 +1,17 @@
+EPG Course Automation V0.16 — Validation
+
+Tests automatisés : python -m unittest discover -v
+182 tests découverts : 173 réussis, 9 ignorés (Chromium absent).
+Tests du nouveau mode Express : liste de 30 vidéos, ordre et numérotation,
+identifiants et liens SRC, contrôles du plan, journal et reprise, source
+modifiée, confirmation avant toute écriture, couverture locale, interface
+Streamlit avec import EPG simulé.
+
+L'adaptateur epg.py et le processus local V0.15 sont conservés. Les tests
+Streamlit de la version précédente ont également réussi. Les neuf tests
+qui nécessitent un exécutable Chromium n'ont pas pu être exécutés jusqu'au
+bout dans cet environnement. Aucun compte EPG, Google Drive ou WhatsApp
+réel n'a été utilisé pour les tests. Les autorisations de lecture des
+étudiants et le fonctionnement sur la plateforme réelle restent à vérifier
+lors d'un premier import de brouillon. Aucun identifiant secret ou jeton
+n'est inclus dans cette archive.

@@ -1,0 +1,8 @@
+streamlit>=1.51,<2
+playwright>=1.49,<2
+Pillow>=10,<13
+PyMuPDF>=1.24,<2
+google-auth-oauthlib>=1.2,<2
+requests>=2.32,<3
+keyring>=25,<27
+tzdata>=2025.1

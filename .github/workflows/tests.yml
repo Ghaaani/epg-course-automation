@@ -1,0 +1,50 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Python packages and browser
+        run: |
+          python -m pip install -r requirements.txt
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m playwright install --with-deps chromium
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              path = pw.chromium.executable_path
+              assert Path(path).is_file(), path
+              with open(os.environ["GITHUB_ENV"], "a") as env:
+                  print(f"EPG_TEST_CHROMIUM={path}", file=env)
+          PY
+      - name: Run synthetic workflows
+        run: |
+          test -x "$EPG_TEST_CHROMIUM"
+          command -v node ffmpeg ffprobe
+          python -m unittest discover -v

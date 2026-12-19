@@ -1,0 +1,147 @@
+EPG Course Automation V0.17 • Guide de démarrage Windows
+
+Pour essayer sans compte, choisissez Démonstration à gauche. Le bilan CSV
+indique les ressources à traiter dans les deux modes de travail.
+
+
+RACCOURCI DRIVE → EPG EXPRESS (V0.16)
+
+Pour une playlist déjà présente dans Google Drive, il n’est plus nécessaire
+de télécharger ou transférer les fichiers ni d’utiliser la console Chrome.
+
+1. Lancez START_EPG.bat et choisissez « Drive → EPG Express » à gauche.
+2. Sélectionnez votre compte rclone Google Drive et collez le lien du dossier.
+   Indiquez, si connu, le nombre attendu de vidéos. Cliquez sur « Analyser /
+   reprendre la playlist ». Les vidéos doivent être numérotées de 001 à N.
+3. Générez le plan avec ChatGPT (Codex) ou renseignez le formulaire manuellement.
+   Contrôlez les titres, la description, les objectifs et le tableau des
+   chapitres. Cliquez sur « Valider le plan et préparer la couverture ».
+4. La miniature locale intègre le logo officiel EPG et E-LEARNING. Vous pouvez
+   la remplacer par une image premium de ChatGPT à l’aide du prompt fourni.
+5. Indiquez l’URL si un brouillon existe déjà ; ses titres et son code doivent
+   être identiques au plan. Pour un nouveau module confirmez son absence.
+   Testez les droits de lecture des étudiants sur Drive, puis cochez la
+   confirmation d’accès. Cliquez sur « CRÉER / REPRENDRE LE BROUILLON EPG ».
+6. L’application vérifie la playlist, importe les chapitres et les liens SRC,
+   puis confirme le brouillon. Publication, affectation, suivi et WhatsApp
+   restent des actions séparées, jamais lancées automatiquement.
+
+Reprendre : utilisez le même lien de dossier et compte rclone. Le journal est
+conservé dans %USERPROFILE%\.epg_course\express\<ID_Drive> ; ne le supprimez pas.
+Les fichiers et les permissions Google Drive ne sont pas modifiés. Une vidéo
+non accessible aux étudiants reste non accessible après l’import. Le contrôle
+porte sur les liens et les formulaires, pas sur le contenu ou le visionnage.
+
+Le mode « Playlist locale » reprend toutes les fonctions de V0.15 ci-dessous.
+
+
+REPRENDRE UN COURS DÉJÀ IMPORTÉ
+
+1. Fermez l’ancienne application avec Ctrl+C dans sa fenêtre de commande.
+2. Extrayez toute l’archive dans un nouveau dossier. Lancez START_EPG.bat.
+3. Dans « Dossier du cours », indiquez le dossier d’origine de la playlist,
+   celui qui contient .epg-course.json. Conservez ce fichier et les vidéos.
+4. Une fois l’import terminé, la section « Après l’import » apparaît.
+   Il est inutile de renvoyer la playlist sur Drive ou de recréer le module.
+
+Le dossier « 5. M5 Exemple_Camille - Final » donne le module 5 et Exemple Camille.
+Le premier « 5. » est un numéro de classement. Le repère M5 fait foi.
+« M2 TEST_SAM - Final » fonctionne aussi. Corrigez si besoin les champs
+dans l’application. Le titre provient du plan pédagogique du cours.
+
+LES QUATRE CONFIRMATIONS
+
+1. Publication EPG
+   Vérifiez le titre, la langue, la miniature, la lecture et les PDF.
+   Pour modifier la langue, terminez la traduction avant de publier.
+   Si vous avez déjà publié le module, choisissez « Vérifier sur EPG ».
+   Sinon, cliquez sur « Confirmer et publier le module » une fois prêt.
+   Ce bouton publie uniquement le module vérifié.
+
+2. Affectation individuelle
+   Cliquez sur « Rechercher l’étudiant sur EPG ». L’application vérifie
+   l’inscription et le module lorsqu’un seul étudiant correspond. En cas
+   d’homonymie, choisissez le matricule et l’inscription de la bonne personne.
+   Vérifiez la date d’ouverture (aujourd’hui au Maroc par défaut), la fin
+   prévue (facultative) et l’option de visibilité. Le champ « Ordre » reprend
+   la valeur 0 de votre exemple. Vous pouvez la modifier indépendamment de M5.
+   « Confirmer et affecter à … » enregistre cette seule affectation.
+   Si des affectations existent déjà, contrôlez la liste proposée par EPG
+   avant toute nouvelle affectation. Aucun renvoi automatique après une panne.
+
+3. Google Sheets
+   Au premier usage, suivez la configuration en bas de ce guide.
+   « Lire la ligne et préparer l’ajout » recherche le nom en colonne C de
+   l’onglet « À distance plateforme ». L’ordre nom et prénom peut varier.
+   Comparez la filière et le niveau avec l’inscription EPG. En cas de doute
+   sur une homonymie, consultez la fiche avant de choisir la ligne.
+   Vérifiez l’historique et l’ajout proposé (M5 puis le titre du cours).
+   « Confirmer l’ajout dans N… » complète uniquement la cellule affichée.
+   Une entrée identique est reconnue. Un numéro déjà utilisé avec un autre
+   titre vous demande une vérification manuelle et reste inchangé.
+   Évitez les modifications simultanées de cette cellule. Sa dernière
+   relecture et son enregistrement sont deux requêtes distinctes.
+   Le suivi manuel reste disponible si le compte n’est pas encore configuré.
+
+4. Notification WhatsApp Web
+   Cliquez sur « Rechercher le contact WhatsApp ». À la première connexion,
+   utilisez le téléphone de l’école pour scanner le QR code affiché dans
+   Chrome via WhatsApp > Appareils connectés > Connecter un appareil.
+   Sélectionnez la conversation individuelle de l’étudiant. Vérifiez le nom
+   complet, le compte utilisé et le texte français modifiable.
+   Le titre généré reste dans la langue choisie pour le cours.
+   Seul « Confirmer et envoyer à … » déclenche l’envoi. La recherche et la
+   sélection d’un contact ne transmettent aucun message.
+   Si un message identique est déjà visible, l’envoi est bloqué. La coche
+   WhatsApp confirme l’envoi, sans garantir la livraison ou la lecture.
+   Pour un message envoyé avant cette version, vous pouvez enregistrer votre
+   vérification manuelle sans contacter à nouveau l’étudiant.
+
+EN CAS DE COUPURE
+
+Rouvrez le même dossier. Vérifiez directement l’opération indiquée avant de
+valider son résultat. En cas de doute, laissez-la en attente. La vérification
+ne renvoie rien. Un nouvel essai nécessite votre nouvelle confirmation.
+Évitez deux sessions simultanées du même cours ou de la même conversation.
+Le journal local ne connaît pas les actions effectuées depuis un autre PC.
+
+CONFIGURER GOOGLE SHEETS UNE FOIS
+
+Le transfert Drive par rclone reste inchangé. La modification du tableau de
+suivi utilise une autorisation Google séparée. Aucun mot de passe Google ni
+fichier secret ne doit être envoyé dans une conversation.
+
+1. Connectez-vous à Google Cloud avec le compte de l’école autorisé à modifier
+   le tableau. Sélectionnez un projet existant ou créez-en un.
+   https://console.cloud.google.com/
+2. Activez « Google Sheets API » dans ce projet.
+   https://console.cloud.google.com/apis/library/sheets.googleapis.com
+3. Dans Google Auth Platform, configurez le nom de l’application, l’adresse
+   de contact et l’audience. Si votre projet est en mode test externe, ajoutez
+   votre compte Google dans les utilisateurs tests.
+4. Dans « Clients », créez un client OAuth de type « Application de bureau ».
+   Téléchargez son fichier JSON et renommez-le credentials.json.
+   https://console.cloud.google.com/auth/clients
+5. Créez le dossier %USERPROFILE%\.epg_course si nécessaire.
+   Placez-y credentials.json. Copiez aussi sheets.example.json depuis
+   le projet dans ce dossier, sous le nom sheets.json.
+   Dans le lien du tableau, copiez la valeur entre /d/ et /edit dans
+   spreadsheet_id. Dans l’onglet « À distance plateforme », copiez
+   le nombre après gid= dans gid, sans guillemets. Enregistrez les
+   changements et relancez l’application. Gardez ces fichiers privés.
+6. Dans la section de suivi, vérifiez la configuration puis cliquez sur
+   « Lire la ligne et préparer l’ajout ». Acceptez l’accès dans Google.
+   Choisissez le compte ayant les droits de modification. Si la session a
+   expiré, utilisez « Reconnecter Google Sheets ».
+   Guide officiel de configuration du client de bureau
+   https://developers.google.com/workspace/sheets/api/quickstart/python?hl=fr
+
+L’autorisation Sheets porte sur les feuilles accessibles à ce compte.
+L’application cible le classeur et l’onglet définis dans sheets.json. Elle ne change aucun partage.
+Le jeton de renouvellement est enregistré dans le gestionnaire local
+d’identifiants Windows. Le journal du cours contient des données nominatives.
+Protégez le dossier du cours et les profils Chrome du compte Windows.
+
+L’interface des services peut évoluer. En cas de contrôle introuvable, gardez
+le journal et relevez le texte de l’erreur. Masquez les données personnelles
+des autres étudiants dans les captures éventuelles.
