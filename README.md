@@ -1,2 +1,52 @@
-# epg-course-automation
-Prepare, check and resume EPG course drafts from local videos, PDFs or Google Drive. Includes a no-account demo and resource reports.
+# EPG Course Automation
+
+**v0.17 · Windows · Python 3.12 ou 3.13 · Streamlit**
+
+L’équipe de l’École Polytechnique des Génies (EPG) peut transformer une playlist en brouillon de cours avec un plan, une couverture, des chapitres et des ressources. L’application conserve un journal local pour reprendre un import interrompu.
+
+[Contexte du projet](docs/CONTEXTE.md) · [Guide complet](docs/GUIDE.md) · [Démarrage Windows](DEMARRAGE_FR.txt) · [Suivi Google Sheets](docs/CONFIGURATION.md) · [Maintenance](CONTRIBUTING.md) · [Versions](CHANGELOG.md)
+
+## Essai sans compte
+
+Lancez l’application avec **START_EPG.bat** et choisissez **Démonstration**. Comparez les situations « Import interrompu » et « Import terminé ». Le bilan CSV présente les ressources à traiter sans inclure de nom, de lien, de titre ou de donnée étudiante. Le premier démarrage installe les dépendances. Vous pouvez explorer cet exemple sans configurer Drive, EPG ou Codex.
+
+![Exemple de reprise avec une vidéo et un PDF à traiter](docs/demo.jpg)
+
+## Choisir le parcours
+
+| Vos fichiers | Mode à ouvrir | Ce que fait l’application |
+| --- | --- | --- |
+| Vidéos déjà numérotées dans un dossier Google Drive | **Drive → EPG Express** | Lit les métadonnées du dossier, propose un chapitre par vidéo et prépare les liens de lecture. Les permissions Drive restent inchangées. |
+| Vidéos sur le PC, avec ou sans supports PDF | **Playlist locale** | Prépare les fichiers, transfère les vidéos sur Drive, crée des liens de partage et joint les PDF associés au brouillon EPG. |
+
+> **Avant un transfert local**, vérifiez que les vidéos peuvent être visionnées par toute personne disposant du lien. Pour la génération assistée, vérifiez aussi que les noms de fichiers et les extraits PDF peuvent être transmis à Codex. [Données et accès](SECURITY.md)
+
+## Démarrer sous Windows
+
+1. Extrayez le projet dans un dossier distinct de vos cours. Installez Python 3.12 ou 3.13 avec le lanceur `py`, Google Chrome et rclone.
+2. Dans un terminal, lancez `rclone config` et configurez Google Drive. Vérifiez la présence du compte avec `rclone listremotes --long`.
+3. Pour générer un plan automatiquement, installez Node.js LTS puis exécutez `npm install -g @openai/codex` et `codex login`. Choisissez la connexion ChatGPT. Le mode Express permet aussi de saisir le plan à la main.
+4. Double-cliquez sur [START_EPG.bat](START_EPG.bat). Le lanceur prépare l’environnement Python et démarre l’application sur [127.0.0.1:8501](http://127.0.0.1:8501). Gardez la fenêtre de commande ouverte.
+5. Choisissez le parcours dans la barre latérale. Utilisez le profil Chrome dédié pour vous connecter à EPG lorsque l’application le demande.
+
+### Premier essai avec deux vidéos
+
+Dans un dossier de démonstration Drive, placez `001 - Introduction.mp4` et `002 - Exercice.mp4`. Ouvrez **Drive → EPG Express**, sélectionnez le compte, collez le lien du dossier et saisissez **2** comme nombre attendu. Cliquez sur **Analyser / reprendre la playlist**.
+
+Vérifiez que les deux lignes sont dans l’ordre et que les liens pointent vers deux vidéos distinctes. Vous pouvez arrêter cet essai avant la création du brouillon. Pour continuer, relisez le plan et la couverture, contrôlez la lecture depuis un compte étudiant autorisé et vérifiez si un brouillon existe déjà.
+
+## Après l’import
+
+L’import se termine au **brouillon**. Vérifiez la langue, les chapitres, la lecture et les PDF. La publication, l’affectation individuelle, la mise à jour du tableau de suivi et l’envoi WhatsApp demandent des confirmations distinctes. Le suivi automatique nécessite une [configuration locale](docs/CONFIGURATION.md).
+
+## Reprendre un travail
+
+Rouvrez le même dossier local ou sélectionnez le même compte et le même lien Drive en mode Express. Gardez le fichier `.epg-course.json`. Si une création est incertaine, retrouvez son URL sur EPG avant de relancer. [Procédure de reprise et limites](docs/EXPLOITATION.md)
+
+## Développer et tester
+
+Les tests utilisent des exemples fictifs et des pages simulées. Dans l’environnement de l’application, exécutez `python -m unittest discover -v`. Le [guide de contribution](CONTRIBUTING.md) indique comment inclure Chrome, Node.js et FFmpeg.
+
+- [Architecture des modules](docs/ARCHITECTURE.md)
+- [Contrôles avant livraison](docs/VALIDATION.md)
+- [Configuration des tests GitHub Actions](.github/workflows/tests.yml)
