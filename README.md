@@ -6,6 +6,12 @@ L’équipe de l’École Polytechnique des Génies (EPG) peut transformer une p
 
 [Contexte du projet](docs/CONTEXTE.md) · [Guide complet](docs/GUIDE.md) · [Démarrage Windows](DEMARRAGE_FR.txt) · [Suivi Google Sheets](docs/CONFIGURATION.md) · [Maintenance](CONTRIBUTING.md) · [Versions](CHANGELOG.md)
 
+## In English
+
+EPG Course Automation turns a playlist of course videos into a draft course on the school's e-learning platform, with an outline, a cover image, chapters and attached PDF resources. It reads numbered videos from a Google Drive folder, or uploads local videos to Drive first, and keeps a local log so an interrupted import can resume where it stopped. A no-account demo shows both an interrupted and a finished import.
+
+**Built with** Python, Streamlit, rclone for Google Drive, Playwright for the browser steps, PyMuPDF for the PDFs and the Codex CLI for the optional generated outline, with an offline test suite on Python 3.12 and 3.13. The interface and the guides below are in French.
+
 ## Essai sans compte
 
 Lancez l’application avec **START_EPG.bat** et choisissez **Démonstration**. Comparez les situations « Import interrompu » et « Import terminé ». Le bilan CSV présente les ressources à traiter sans inclure de nom, de lien, de titre ou de donnée étudiante. Le premier démarrage installe les dépendances. Vous pouvez explorer cet exemple sans configurer Drive, EPG ou Codex.
@@ -50,3 +56,9 @@ Les tests utilisent des exemples fictifs et des pages simulées. Dans l’enviro
 - [Architecture des modules](docs/ARCHITECTURE.md)
 - [Contrôles avant livraison](docs/VALIDATION.md)
 - [Configuration des tests GitHub Actions](.github/workflows/tests.yml)
+
+## Licence
+
+Le code est distribué sous [licence MIT](LICENSE). Le nom et le logo de l’EPG appartiennent à l’école et ne sont pas couverts par cette licence.
+
+The code is released under the [MIT License](LICENSE). The EPG name and logo belong to the school and are not covered by the license.
