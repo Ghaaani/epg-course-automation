@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>EPG Course Automation</title>
+    <meta
+      name="description"
+      content="Simulation sans connexion à Drive ni à la plateforme EPG."
+    />
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 40 40">
+            <rect width="40" height="40" rx="12" fill="var(--accent)" />
+            <g
+              stroke="var(--contrast,#fff)"
+              fill="none"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 9h22v22H9z M14 16h12M14 22l3 3 8-7" />
+            </g>
+          </svg>
+          EPG Course Automation
+        </div>
+        <div class="actions">
+          <span class="badge">Démo locale</span
+          ><a href="https://github.com/Ghaaani/epg-course-automation"
+            >GitHub ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main>
+      <div class="hero row">
+        <div>
+          <div class="eyebrow">Préparation des ressources</div>
+          <h1>Contrôle avant import</h1>
+          <p>
+            Associez chaque vidéo à son support de cours. Les fichiers restent
+            sur votre appareil.
+          </p>
+        </div>
+        <button id="report">↓ Rapport CSV</button>
+      </div>
+      <div class="kpi">
+        <div class="card"><small>Vidéos</small><b id="nv"></b></div>
+        <div class="card">
+          <small>Paires validées</small><b id="np" class="good"></b>
+        </div>
+        <div class="card">
+          <small>À vérifier</small><b id="ne" class="warn"></b>
+        </div>
+      </div>
+      <div class="grid">
+        <section class="card">
+          <div class="row">
+            <h2>Plan du module</h2>
+            <select id="filter" aria-label="Filtrer">
+              <option value="all">Tout afficher</option>
+              <option value="bad">À vérifier</option>
+            </select>
+          </div>
+          <progress id="bar" aria-label="Progression"></progress>
+          <p id="result" role="status"></p>
+          <div id="rows"></div>
+        </section>
+        <aside class="stack">
+          <section class="card">
+            <h2>Liste des fichiers</h2>
+            <p class="small">
+              Collez les noms ou sélectionnez des fichiers locaux. Seuls les
+              noms sont lus.
+            </p>
+            <label for="files" class="button mb">＋ Choisir les fichiers</label
+            ><input
+              type="file"
+              id="files"
+              multiple
+              hidden
+              accept=".pdf,.mp4,.mov,.avi,.mkv,.m4v,.webm"
+            /><textarea
+              id="names"
+              aria-label="Noms des fichiers"
+              rows="9"
+              spellcheck="false"
+            ></textarea>
+            <div class="actions mt">
+              <button id="good" class="primary">Exemple complet</button
+              ><button id="bad">Cas ambigu</button>
+            </div>
+          </section>
+          <section class="card">
+            <h3>Règle de correspondance</h3>
+            <p class="small">
+              Un nom commun ou un code complet comme
+              <b>EPG_DESIGN_V01</b> identifie la paire. L’ordre des fichiers ne
+              suffit pas. Un numéro isolé ne valide pas deux titres différents.
+            </p>
+            <p class="small">
+              L’application Windows vérifie aussi le format, la taille et
+              l’intégrité des PDF.
+            </p>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <footer>
+      <span>Simulation sans connexion à Drive ni à la plateforme EPG.</span
+      ><a
+        href="https://github.com/Ghaaani/epg-course-automation/blob/main/README.en.md"
+        >Guide in English ↗</a
+      >
+    </footer>
+    <div hidden id="toast" role="status"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

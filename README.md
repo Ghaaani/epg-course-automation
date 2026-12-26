@@ -1,4 +1,18 @@
 # EPG Course Automation
+ 
+![Contrôle des paires](preview.webp)
+
+[Tester le contrôle des fichiers](https://ghaaani.github.io/epg-course-automation/) · [English documentation](README.en.md)
+
+## Contrôler les paires vidéo et PDF
+
+Dans la démo, comparez **Cas ambigu** et **Exemple complet**. La liste peut aussi recevoir vos propres noms de fichiers. Seuls les noms sont analysés localement. Le rapport CSV contient ces noms et doit rester privé si vous utilisez des données internes.
+
+Dans l’application Windows, ouvrez le dossier parent de `Videos` et `PDFs`. Un nom de base commun reste valide. Pour les leçons générées, un identifiant complet permet d’associer `EPG_DESIGN_V01_FR.mp4` à `EPG_DESIGN_V01_Composition.pdf`. Ne mélangez pas deux supports pour une même leçon. La reprise vérifie l’intégrité des documents. Un code incompatible ou ambigu exige une correction manuelle. La démo ne transfère aucun fichier et ne lit pas le contenu des documents.
+
+Pour servir le simulateur, utilisez `python -m http.server 8000 --directory docs`. Les cinq tests de régression se lancent avec `python -m unittest test_course_identity -v`. Le contrôle avant import s’inspire de l’étape de revue de [Moodle](https://docs.moodle.org/503/en/Course_restore).
+
+## Application Windows
 
 **v0.17 · Windows · Python 3.12 ou 3.13 · Streamlit**
 

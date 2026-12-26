@@ -25,7 +25,7 @@ if not folder_text:
     left, right = st.columns(2)
     with left.container(border=True):
         st.markdown("**01   ·   Préparer les fichiers**")
-        st.write("Numérotez les vidéos dans l’ordre du cours. Donnez le même numéro au PDF qui accompagne chaque vidéo.")
+        st.write("Numérotez les vidéos dans l’ordre du cours. Utilisez le même nom de base pour le PDF ou un identifiant de cours et de leçon commun, par exemple EPG_DEMO_V01.")
         st.code("001 - Introduction.mp4\n002 - Exercice.mp4\n002 - Exercice.pdf", language=None)
     with right.container(border=True):
         st.markdown("**02   ·   Retrouver un brouillon**")
@@ -100,7 +100,10 @@ if state.get("excluded_pdfs"):
     st.warning("PDF sans correspondance (non importés, aucun fichier supprimé) : "+", ".join(state["excluded_pdfs"]))
 with st.expander("Voir les associations et le plan",expanded=False):
     pdf_by_n={p["n"]:p["original"] for p in pdfs}
-    st.dataframe([{"N°":f["n"],"Vidéo":f["original"],"PDF":pdf_by_n.get(f["n"],"")} for f in files],hide_index=True,width="stretch")
+    labels={f["n"]:core.pair_label(Path(f["original"]),Path(pdf_by_n[f["n"]])) for f in files if f["n"] in pdf_by_n}
+    if any(labels.values()):
+        st.info("Association par identifiant de cours et de leçon. Vérifiez les paires avant le transfert.")
+    st.dataframe([{"N°":f["n"],**({"Identifiant":labels.get(f["n"]) or "Titre"} if any(labels.values()) else {}),"Vidéo":f["original"],"PDF":pdf_by_n.get(f["n"],"")} for f in files],hide_index=True,width="stretch")
     if plan:
         st.write(plan["description"]);st.write(plan["objectives"])
         st.dataframe([{"Chapitre":i,"Titre":c["title"],"Vidéo":v["n"],"Titre vidéo":v["title"]} for i,c,v in core.plan_rows(plan)],hide_index=True,width="stretch")

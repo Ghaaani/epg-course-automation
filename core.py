@@ -46,8 +46,57 @@ def pdf_pair_keys(path):
         key=shorter
     return keys
 
+# A generated clip has a course code and a V marker, optionally followed
+# by a language. Its PDF may have a descriptive title in place of that tag.
+# Do not infer a course from file order, year, or a bare chapter number.
+_EPG_FILE = re.compile(r"(epg_[a-z0-9]+(?:[_-][a-z0-9]+)*)_v([0-9]{1,4})(?:_(.+))?")
+_LANGS = {"ar","fr","en"}
+
+def _epg_reference(path, *, video=False):
+    m = _EPG_FILE.fullmatch(_pair_key(path))
+    if not m or not int(m[2]):
+        return None
+    tail = m[3] or ""
+    if video and tail and tail not in _LANGS:
+        return None
+    if re.search(r"(?:^|_)v[0-9]+(?:_|$)", m[1]+"_"+tail):
+        return None
+    lang = tail.split("_",1)[0]
+    return (m[1],int(m[2])), lang if lang in _LANGS else ""
+
+def _id_match(vref,pref):
+    return bool(vref and pref and vref[0]==pref[0] and
+                (not vref[1] or not pref[1] or vref[1]==pref[1]))
+
 def pdf_matches(video,pdf):
-    return _pair_key(video) in pdf_pair_keys(pdf)
+    return (_pair_key(video) in pdf_pair_keys(pdf) or
+            _id_match(_epg_reference(video,video=True),_epg_reference(pdf)))
+
+def pair_label(video,pdf):
+    if _pair_key(video) in pdf_pair_keys(pdf):
+        return ""
+    vref=_epg_reference(video,video=True)
+    if _id_match(vref,_epg_reference(pdf)):
+        course,n=vref[0]
+        return f"{course.upper()}_V{n:02d}"
+    return ""
+
+def _index_documents(videos,pdf_paths):
+    by_stem=defaultdict(list)
+    video_keys={_pair_key(v) for v in videos}
+    by_ref=defaultdict(list)
+    for v in videos:
+        ref=_epg_reference(v,video=True)
+        if ref: by_ref[ref[0]].append((_pair_key(v),ref))
+    for p in pdf_paths:
+        keys=pdf_pair_keys(p) & video_keys
+        if not keys:
+            ref=_epg_reference(p)
+            if ref:
+                keys={key for key,vref in by_ref.get(ref[0],[]) if _id_match(vref,ref)}
+        if len(keys)>1: raise ValueError("Association PDF ambiguë (plusieurs vidéos) : "+p.name)
+        for key in keys: by_stem[key].append(p)
+    return by_stem
 
 def sha256(path):
     h=hashlib.sha256()
@@ -60,7 +109,7 @@ def is_pdf(path):
 
 def scan_course(folder):
     """Normal flat playlists or a root containing videos/ and pdfs/.
-    Match full stems or known PDF-role suffixes, never a number alone.
+    Match stems, PDF role suffixes or a unique full EPG course/lesson ID.
     """
     folder=Path(folder).resolve()
     if not folder.is_dir(): raise ValueError("Folder does not exist")
@@ -76,20 +125,15 @@ def scan_course(folder):
     if any(p.is_file() and p.suffix.casefold() in EXTS for p in folder.iterdir()):
         raise ValueError("Vidéos à la racine et dans videos : choisissez un dossier non ambigu.")
     files=scan(videos)
-    by_stem=defaultdict(list)
     pdf_paths=[p for p in pdfs.iterdir() if p.is_file() and p.suffix.casefold()==".pdf"]
-    video_keys={_pair_key(videos/f["original"]) for f in files}
-    for p in pdf_paths:
-        keys=pdf_pair_keys(p) & video_keys
-        if len(keys)>1: raise ValueError("Association PDF ambiguë (plusieurs vidéos) : "+p.name)
-        for key in keys: by_stem[key].append(p)
+    by_stem=_index_documents([videos/f["original"] for f in files],pdf_paths)
     matched=[]; used=set(); used_stems=set(); missing=[]
     for f in files:
         video=videos/f["original"]; key=_pair_key(video)
         if key in used_stems: raise ValueError("Vidéos de même titre : "+video.name)
         used_stems.add(key)
         hits=by_stem.get(key,[])
-        if len(hits)>1: raise ValueError("Plusieurs PDF correspondent à "+video.name)
+        if len(hits)>1: raise ValueError("Plusieurs PDF correspondent à "+video.name+" — "+", ".join(sorted(p.name for p in hits)))
         if not hits: missing.append(video.name); continue
         pdf=hits[0]
         if pdf.stat().st_size>PDF_MAX_BYTES: raise ValueError("PDF supérieur à 20 Mo : "+pdf.name)
@@ -98,7 +142,10 @@ def scan_course(folder):
         f["original"]=video.relative_to(folder).as_posix()
         matched.append({"n":f["n"],"original":pdf.relative_to(folder).as_posix(),
                         "size":pdf.stat().st_size,"sha256":sha256(pdf)})
-    if missing: raise ValueError("PDF correspondant introuvable (titre identique ou suffixe PDF reconnu requis) : "+", ".join(missing))
+    if missing:
+        examples=", ".join(missing[:4])+("…" if len(missing)>4 else "")
+        raise ValueError(f"PDF correspondant introuvable pour {len(missing)} vidéo(s) sur {len(files)}. "
+                         f"{len(pdf_paths)} PDF détecté(s) dans {pdfs.name}. Vérifiez le titre ou le code complet du cours et le numéro V. "+examples)
     extras=sorted(p.relative_to(folder).as_posix() for p in pdf_paths if p not in used)
     return {"files":files,"pdfs":matched,"excluded_pdfs":extras,"mode":"video_pdf"}
 
@@ -150,11 +197,28 @@ def pdf_sources(folder,state):
         raise ValueError("Liste des PDF incohérente ou incomplète")
     result={}; used=set()
     video_keys={_pair_key(Path(v["original"])) for v in files}
+    live={}
+    video_paths=[Path(v["original"]) for v in files]
     for video,pdf in zip(files,pdfs):
         rel=Path(pdf["original"])
-        if rel.is_absolute() or len(rel.parts)!=2 or rel.parts[0].casefold() not in ("pdf","pdfs") or rel.name in (".","..") or rel.suffix.casefold()!=".pdf" or not pdf_matches(Path(video["original"]),rel) or (_pair_key(rel)!=_pair_key(Path(video["original"])) and len(pdf_pair_keys(rel) & video_keys)!=1):
+        key=_pair_key(Path(video["original"]))
+        if rel.is_absolute() or rel.drive or len(rel.parts)!=2 or rel.parts[0].casefold() not in ("pdf","pdfs") or rel.name in (".","..") or rel.suffix.casefold()!=".pdf" or not pdf_matches(Path(video["original"]),rel):
             raise ValueError("Association PDF invalide : "+str(rel))
         path=(folder/rel).resolve()
+        if key not in pdf_pair_keys(rel):
+            # Recheck non-identical stems even on resume. Never switch to a new
+            # PDF when one is removed, replaced or added after the first scan.
+            parent=(folder/rel.parent).resolve()
+            if parent.parent!=folder or not parent.is_dir() or path.parent!=parent:
+                raise ValueError("Dossier PDF absent ou non autorisé.")
+            if parent not in live:
+                live[parent]=_index_documents(video_paths,[p for p in parent.iterdir()
+                    if p.is_file() and p.suffix.casefold()==".pdf"])
+            hits=live[parent].get(key,[])
+            if len(hits)!=1 or hits[0].resolve()!=path or len(video_keys)!=len(files):
+                raise ValueError("Association PDF absente ou ambiguë pour "+video["original"]+". Vérifiez les fichiers.")
+        elif _pair_key(rel)!=key and len(pdf_pair_keys(rel) & video_keys)!=1:
+            raise ValueError("Association PDF invalide : "+str(rel))
         if path in used: raise ValueError("PDF associé plusieurs fois : "+str(rel))
         used.add(path)
         if pdf["size"]>PDF_MAX_BYTES: raise ValueError("PDF supérieur à 20 Mo : "+str(rel))
