@@ -6,3 +6,7 @@
 *.bat text eol=crlf
 *.webp binary
 *.png binary
+# docs/ holds the web page, so count it in the repository languages
+docs/*.html linguist-documentation=false
+docs/*.css linguist-documentation=false
+docs/*.js linguist-documentation=false

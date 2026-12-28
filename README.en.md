@@ -6,9 +6,9 @@ Prepare a draft course from numbered videos, PDFs and a reviewed chapter plan. T
 
 ## Preview without credentials
 
-1. Open the French browser demo. **Cas ambigu** loads a duplicate, a missing document and a PDF outside the module.
-2. Pick **À vérifier** to isolate the exceptions. Remove the extra PDF, replace the missing file or choose **Exemple complet**. Six validated pairs should remain.
-3. Paste filenames or use the file picker. The browser checks names only. Its CSV contains those names. Keep real reports private.
+1. Open the browser demo and choose **English**. **Case to solve** loads a duplicate, a missing document and a PDF outside the module.
+2. Pick **To check** to isolate the exceptions. Each one has its own fix: **Keep this one**, **Add this PDF** or **Remove from the list**, and each fix can be undone. **Complete example** shows six validated pairs.
+3. Paste filenames or choose your files. The browser checks names only. **Copy the module plan** gives the lessons as text. The CSV and the plan contain those names. Keep real reports private.
 
 Run with `python -m http.server 8000 --directory docs`. The preview follows the review step in [Moodle course restore](https://docs.moodle.org/503/en/Course_restore). Windows performs the complete file checks.
 
