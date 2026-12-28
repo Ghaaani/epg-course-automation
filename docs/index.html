@@ -4,121 +4,140 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <title>EPG Course Automation</title>
+    <title>EPG Course Automation · Contrôle avant import</title>
     <meta
       name="description"
-      content="Simulation sans connexion à Drive ni à la plateforme EPG."
+      content="Collez les noms des fichiers d’un cours : chaque vidéo trouve son PDF, et ce qui manque se voit avant l’import. Simulation sans connexion à Drive ni à la plateforme EPG."
+    />
+    <meta property="og:title" content="EPG Course Automation" />
+    <meta
+      property="og:description"
+      content="Chaque vidéo trouve son PDF avant l’import du cours."
+    />
+    <meta
+      property="og:image"
+      content="https://ghaaani.github.io/epg-course-automation/preview.webp"
+    />
+    <link
+      rel="canonical"
+      href="https://ghaaani.github.io/epg-course-automation/"
+    />
+    <meta name="theme-color" content="#14294e" />
+    <link rel="icon" href="mark.svg" />
+    <link
+      rel="preload"
+      href="fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
     <link rel="stylesheet" href="app.css" />
   </head>
   <body>
+    <a class="skip" href="#rows" data-t="skip">Aller aux leçons</a>
     <header>
-      <nav>
-        <div class="brand">
-          <svg aria-hidden="true" viewBox="0 0 40 40">
-            <rect width="40" height="40" rx="12" fill="var(--accent)" />
-            <g
-              stroke="var(--contrast,#fff)"
-              fill="none"
-              stroke-width="2.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M9 9h22v22H9z M14 16h12M14 22l3 3 8-7" />
-            </g>
-          </svg>
-          EPG Course Automation
-        </div>
-        <div class="actions">
-          <span class="badge">Démo locale</span
-          ><a href="https://github.com/Ghaaani/epg-course-automation"
-            >GitHub ↗</a
-          >
-        </div>
-      </nav>
+      <div class="brand">
+        <img src="mark.svg" width="34" height="34" alt="" />EPG Course
+        Automation
+      </div>
+      <div class="actions">
+        <button id="sound" class="quiet" aria-pressed="false"></button>
+        <button id="lang" class="quiet" lang="en">English</button>
+        <a href="https://github.com/Ghaaani/epg-course-automation">GitHub</a>
+      </div>
     </header>
     <main>
-      <div class="hero row">
-        <div>
-          <div class="eyebrow">Préparation des ressources</div>
-          <h1>Contrôle avant import</h1>
-          <p>
-            Associez chaque vidéo à son support de cours. Les fichiers restent
-            sur votre appareil.
+      <div class="intro">
+        <h1 data-t="title">Chaque vidéo trouve son PDF avant l’import</h1>
+        <p data-t="lead">
+          Collez les noms des fichiers d’un cours. Les paires s’attachent, et ce
+          qui manque se voit tout de suite.
+        </p>
+      </div>
+
+      <section class="desk" aria-labelledby="result">
+        <div class="bar">
+          <p id="result" role="status"></p>
+          <progress id="bar" max="1" value="0"></progress>
+          <select id="filter">
+            <option value="all" data-t="all">Tout afficher</option>
+            <option value="bad" data-t="bad">À vérifier</option>
+          </select>
+        </div>
+        <ol id="rows"></ol>
+        <div id="keep" class="keep">
+          <button id="plan" class="primary" data-t="plan">
+            Copier le plan du module
+          </button>
+          <button id="report" data-t="report">Télécharger le CSV</button>
+          <p data-t="keepnote">
+            Le plan se colle dans un message ou un e-mail.
           </p>
         </div>
-        <button id="report">↓ Rapport CSV</button>
-      </div>
-      <div class="kpi">
-        <div class="card"><small>Vidéos</small><b id="nv"></b></div>
-        <div class="card">
-          <small>Paires validées</small><b id="np" class="good"></b>
+      </section>
+
+      <aside>
+        <h2 data-t="list">Liste des fichiers</h2>
+        <p data-t="listnote">
+          Un nom par ligne. Seuls les noms sont lus, les fichiers restent sur
+          votre appareil.
+        </p>
+        <textarea
+          id="names"
+          rows="13"
+          spellcheck="false"
+          autocapitalize="off"
+          aria-label="Noms des fichiers"
+        ></textarea>
+        <div class="tries">
+          <label for="files" class="button" data-t="choose"
+            >Choisir mes fichiers</label
+          >
+          <input
+            type="file"
+            id="files"
+            multiple
+            class="sr"
+            accept=".pdf,.mp4,.mov,.avi,.mkv,.m4v,.webm"
+          />
+          <button id="bad" data-t="ambiguous">Cas à régler</button>
+          <button id="good" data-t="complete">Exemple complet</button>
         </div>
-        <div class="card">
-          <small>À vérifier</small><b id="ne" class="warn"></b>
-        </div>
-      </div>
-      <div class="grid">
-        <section class="card">
-          <div class="row">
-            <h2>Plan du module</h2>
-            <select id="filter" aria-label="Filtrer">
-              <option value="all">Tout afficher</option>
-              <option value="bad">À vérifier</option>
-            </select>
-          </div>
-          <progress id="bar" aria-label="Progression"></progress>
-          <p id="result" role="status"></p>
-          <div id="rows"></div>
-        </section>
-        <aside class="stack">
-          <section class="card">
-            <h2>Liste des fichiers</h2>
-            <p class="small">
-              Collez les noms ou sélectionnez des fichiers locaux. Seuls les
-              noms sont lus.
-            </p>
-            <label for="files" class="button mb">＋ Choisir les fichiers</label
-            ><input
-              type="file"
-              id="files"
-              multiple
-              hidden
-              accept=".pdf,.mp4,.mov,.avi,.mkv,.m4v,.webm"
-            /><textarea
-              id="names"
-              aria-label="Noms des fichiers"
-              rows="9"
-              spellcheck="false"
-            ></textarea>
-            <div class="actions mt">
-              <button id="good" class="primary">Exemple complet</button
-              ><button id="bad">Cas ambigu</button>
-            </div>
-          </section>
-          <section class="card">
-            <h3>Règle de correspondance</h3>
-            <p class="small">
-              Un nom commun ou un code complet comme
-              <b>EPG_DESIGN_V01</b> identifie la paire. L’ordre des fichiers ne
-              suffit pas. Un numéro isolé ne valide pas deux titres différents.
-            </p>
-            <p class="small">
-              L’application Windows vérifie aussi le format, la taille et
-              l’intégrité des PDF.
-            </p>
-          </section>
-        </aside>
-      </div>
+        <details>
+          <summary data-t="rule">Comment une paire est reconnue</summary>
+          <p data-t="rule1">
+            Il faut un nom commun, ou un code complet comme EPG_DESIGN_V01.
+            L’ordre des fichiers ne suffit pas, et un numéro isolé ne valide pas
+            deux titres différents.
+          </p>
+          <p data-t="rule2">
+            L’application Windows vérifie aussi le format, la taille et
+            l’intégrité des PDF.
+          </p>
+        </details>
+      </aside>
     </main>
     <footer>
-      <span>Simulation sans connexion à Drive ni à la plateforme EPG.</span
-      ><a
-        href="https://github.com/Ghaaani/epg-course-automation/blob/main/README.en.md"
-        >Guide in English ↗</a
+      <span data-t="foot"
+        >Simulation sans connexion à Drive ni à la plateforme EPG.</span
+      >
+      <a
+        id="guide"
+        href="https://github.com/Ghaaani/epg-course-automation/blob/main/docs/GUIDE.md"
+        data-t="guide"
+        >Guide complet</a
       >
     </footer>
     <div hidden id="toast" role="status"></div>
+    <noscript
+      ><p class="noscript">
+        Cette démo compare les noms dans votre navigateur, elle a donc besoin de
+        JavaScript.
+        <a href="https://github.com/Ghaaani/epg-course-automation"
+          >Lire le guide sur GitHub</a
+        >.
+      </p></noscript
+    >
     <script type="module" src="app.js"></script>
   </body>
 </html>
